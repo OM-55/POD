@@ -1,97 +1,82 @@
 import { motion } from 'framer-motion';
 
 export default function Hero() {
+  const scrollToProducts = () => {
+    const productsSection = document.getElementById('new-arrivals');
+    if (productsSection) {
+      productsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <section className="hero-section">
-      <div className="container mx-auto px-6 py-20 lg:py-32 flex flex-col lg:flex-row items-center gap-12">
+      <div className="container mx-auto px-6 py-20 lg:py-40 flex flex-col items-center text-center">
         <motion.div 
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="flex-1 text-left"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl"
         >
-          <span className="text-[var(--accent)] font-semibold tracking-widest uppercase text-sm mb-4 block">New Collection</span>
-          <h1 className="text-5xl lg:text-7xl mb-6 leading-[1.1] font-bold">
-            Redefine Your <br />
-            <span className="text-gradient">Daily Wear</span>
+          <span className="text-[var(--accent)] font-bold tracking-[0.2em] uppercase text-xs mb-6 block drop-shadow-sm">EST. 2026</span>
+          <h1 className="text-6xl lg:text-8xl mb-8 leading-[1] font-extrabold tracking-tight">
+            Wear Your <br />
+            <span className="text-gradient">Personality</span>
           </h1>
-          <p className="text-xl text-[var(--text-secondary)] mb-10 max-w-lg leading-relaxed">
-            Premium essentials designed for quality, crafted for style, and delivered with passion. Discover the new standard in everyday comfort.
+          <p className="text-xl lg:text-2xl text-[var(--text-secondary)] mb-12 max-w-xl mx-auto leading-relaxed font-light">
+            Minimal. Relatable. You. Discover essentials that don't just fit your body, but your lifestyle.
           </p>
-          <div className="flex flex-wrap gap-4">
-            <button className="primary-btn">Shop T-Shirts</button>
-            <button className="secondary-btn">Explore Shirts</button>
+          <div className="flex flex-col sm:flex-row justify-center gap-6">
+            <button onClick={scrollToProducts} className="primary-btn hover-elevate px-10 py-5">
+              Shop Now
+            </button>
+            <button className="secondary-btn hover-elevate px-10 py-5">
+              Our Story
+            </button>
           </div>
         </motion.div>
 
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, ease: "backOut" }}
-          className="flex-1 relative"
-        >
-          <div className="hero-img-container">
-               <img src="/minimalist_tshirt_white.png" alt="Hero Product" className="hero-img rounded-3xl" />
-          </div>
-          {/* Decorative elements */}
-          <div className="absolute -top-6 -right-6 w-32 h-32 bg-[var(--accent-soft)] rounded-full blur-3xl z-[-1]"></div>
-          <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-[var(--accent-soft)] rounded-full blur-3xl z-[-1]"></div>
-        </motion.div>
+        {/* Decorative visual elements */}
+        <div className="absolute inset-x-0 -bottom-px h-24 bg-gradient-to-t from-[var(--bg-primary)] to-transparent pointer-events-none"></div>
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
         .hero-section {
-          background: radial-gradient(circle at top right, var(--bg-secondary), transparent 40%);
+          position: relative;
+          background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 60%);
           overflow: hidden;
-          padding: 4rem 2rem;
+          min-height: 80vh;
+          display: flex;
+          align-items: center;
         }
         .container {
           max-width: 1280px;
           margin: 0 auto;
-          display: flex;
-          align-items: center;
-          gap: 4rem;
+          z-index: 10;
         }
-        .flex-1 { flex: 1; }
         .text-gradient {
-          background: linear-gradient(90deg, var(--accent), #f39c12);
+          background: linear-gradient(135deg, var(--accent), #f472b6, #fbbf24);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
+          background-size: 200% auto;
+          animation: textShimmer 5s ease infinite;
         }
-        .primary-btn {
-          background: var(--accent);
-          color: white;
-          padding: 1rem 2rem;
-          border-radius: 8px;
-          font-weight: 600;
-          font-size: 1.1rem;
-          transition: var(--transition);
+        @keyframes textShimmer {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
         }
-        .primary-btn:hover { background: var(--accent-hover); transform: translateY(-3px); }
-        .secondary-btn {
-          border: 1px solid var(--border);
-          padding: 1rem 2rem;
-          border-radius: 8px;
-          font-weight: 600;
-          font-size: 1.1rem;
-          transition: var(--transition);
+        .hover-elevate {
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
         }
-        .secondary-btn:hover { background: var(--bg-secondary); border-color: var(--accent); }
-        .hero-img-container {
-          position: relative;
-          z-index: 1;
-          box-shadow: var(--shadow-md);
-          border-radius: 2rem;
-          overflow: hidden;
+        .hover-elevate:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 15px 30px -10px var(--accent-soft);
         }
-        .hero-img {
-          width: 100%;
-          display: block;
-          transform: scale(1.05);
+        .bg-gradient-to-t {
+           background: linear-gradient(0deg, var(--bg-primary) 0%, transparent 100%);
         }
         @media (max-width: 1024px) {
-          .container { flex-direction: column; text-align: center; }
-          .hero-section h1 { font-size: 3.5rem; }
+          .hero-section h1 { font-size: 4rem; }
         }
       `}} />
     </section>
