@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { ShoppingBag, Moon, Sun, Menu, X, ArrowRight, Search as SearchIcon } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { Moon, Sun, Menu, X, ArrowRight, Search as SearchIcon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Navbar({ onSearch }) {
-  const { cartCount, setIsCartOpen } = useCart();
   const { theme, toggleTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -33,7 +31,6 @@ export default function Navbar({ onSearch }) {
 
   const navLinks = [
     { name: 'Home', href: '#' },
-    { name: 'Shop T-Shirts', href: '#new-arrivals' },
     { name: 'Our Vision', href: '#' },
   ];
 
@@ -60,21 +57,21 @@ export default function Navbar({ onSearch }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          <div className="hidden sm:flex items-center relative mr-2">
+          <div className="flex items-center relative mr-2">
             <AnimatePresence>
               {isSearchOpen && (
                 <motion.div
                   initial={{ width: 0, opacity: 0 }}
-                  animate={{ width: 250, opacity: 1 }}
+                  animate={{ width: 200, opacity: 1 }}
                   exit={{ width: 0, opacity: 0 }}
-                  className="overflow-hidden"
+                  className="overflow-hidden hidden sm:block"
                 >
                   <input
                     ref={searchInputRef}
                     type="text"
                     value={searchValue}
                     onChange={handleSearchChange}
-                    placeholder="Search collection..."
+                    placeholder="Search..."
                     className="w-full bg-[var(--bg-secondary)] border border-[var(--border)] rounded-xl py-2 px-4 focus:outline-none focus:border-[var(--accent)] text-sm font-medium"
                   />
                 </motion.div>
@@ -95,20 +92,6 @@ export default function Navbar({ onSearch }) {
             aria-label="Toggle theme"
           >
             {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
-          </button>
-
-          <button 
-            onClick={() => setIsCartOpen(true)}
-            className="cart-btn group relative p-3 rounded-xl bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] transition-all flex items-center gap-2"
-            aria-label="Open cart"
-          >
-            <ShoppingBag size={20} className="group-hover:scale-110 transition-transform" />
-            {cartCount > 0 && (
-              <span className="cart-badge">
-                {cartCount}
-              </span>
-            )}
-            <span className="hidden sm:inline font-bold ml-1">Cart</span>
           </button>
 
           <button 
@@ -187,14 +170,6 @@ export default function Navbar({ onSearch }) {
           color: var(--text-primary);
         }
         .brand-dot { color: var(--accent); }
-        .cart-badge {
-          position: absolute; -top: 8px; -right: 8px;
-          background: white; color: var(--accent);
-          font-size: 10px; font-weight: 800;
-          width: 18px; height: 18px; border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
         .bg-\[var\(--bg-primary\)\] { background: var(--bg-primary); }
         @media (max-width: 640px) {
           .logo-text { font-size: 1.5rem; }

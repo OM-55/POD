@@ -1,9 +1,8 @@
 import { motion } from 'framer-motion';
-import { ShoppingCart, ExternalLink } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { ExternalLink } from 'lucide-react';
 
 export default function ProductCard({ product }) {
-  const { addToCart } = useCart();
+  const shopifyUrl = `https://onesitetwoguys.myshopify.com/products/${product.handle}`;
 
   return (
     <motion.div 
@@ -20,22 +19,14 @@ export default function ProductCard({ product }) {
           className="w-full h-full object-contain group-hover:scale-[1.05] transition-transform duration-700" 
         />
         
-        <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-all transform translate-y-4 group-hover:translate-y-0 duration-300 flex gap-2">
-          <button 
-            onClick={() => addToCart(product)}
-            className="flex-1 py-3 bg-[var(--bg-primary)] border border-[var(--border)] text-[var(--text-primary)] rounded-xl shadow-lg hover:bg-[var(--accent)] hover:text-white hover:border-[var(--accent)] transition-all font-semibold flex items-center justify-center gap-2"
-          >
-            <ShoppingCart size={18} />
-            + Cart
-          </button>
-          
+        <div className="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-all transform translate-y-4 group-hover:translate-y-0 duration-300 flex">
           <a
-            href={product.buyLink}
+            href={shopifyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 py-3 bg-[var(--accent)] text-white rounded-xl shadow-lg hover:bg-[var(--accent-hover)] transition-all font-semibold flex items-center justify-center gap-2"
+            className="flex-1 py-4 bg-[var(--accent)] text-white rounded-xl shadow-lg hover:bg-[var(--accent-hover)] transition-all font-bold flex items-center justify-center gap-2"
           >
-            <ExternalLink size={18} />
+            <ExternalLink size={20} />
             Buy Now
           </a>
         </div>

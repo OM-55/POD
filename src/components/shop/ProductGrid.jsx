@@ -1,21 +1,53 @@
-import { useState, useMemo } from 'react';
-import { products } from '../../data/products';
+import { useState, useMemo, useEffect } from 'react';
 import ProductCard from './ProductCard';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 
 export default function ProductGrid({ searchQuery = '' }) {
-  const [activeCategory, setActiveCategory] = useState('All');
-  const categories = ['All', 'T-Shirts', 'Shirts'];
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        // Using standard Shopify collection products JSON endpoint
+        const response = await fetch('https://onesitetwoguys.myshopify.com/collections/tshirts/products.json');
+        if (!response.ok) throw new Error('Failed to fetch collection');
+        const data = await response.json();
+        
+        // Map Shopify data to internal product format
+        const mappedProducts = data.products.map(p => ({
+          id: p.id,
+          name: p.title,
+          tagline: p.body_html.replace(/<[^>]*>?/gm, '').substring(0, 60) + '...', // Strip HTML for tagline
+          price: parseFloat(p.variants[0]?.price || 0),
+          category: 'T-Shirts',
+          image: p.images[0]?.src || '/minimalist_tshirt_white.png',
+          handle: p.handle,
+          description: p.body_html.replace(/<[^>]*>?/gm, '')
+        }));
+        
+        setProducts(mappedProducts);
+      } catch (err) {
+        console.error("Shopify fetch error:", err);
+        setError("Could not load collection.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
   
   const filteredProducts = useMemo(() => {
     return products.filter(product => {
-      const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
       const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                            product.tagline.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      return matchesSearch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [products, searchQuery]);
   
   return (
     <section id="new-arrivals" className="product-grid-section container mx-auto px-6 py-20 lg:py-40">
@@ -27,31 +59,25 @@ export default function ProductGrid({ searchQuery = '' }) {
            transition={{ duration: 1, ease: 'easeOut' }}
            className="max-w-xl"
         >
-          <h2 className="text-5xl lg:text-7xl font-extrabold mb-6 tracking-tight">Curated <span className="text-[var(--accent)]">Selection</span></h2>
+          <span className="text-[var(--accent)] font-bold tracking-[0.2em] uppercase text-xs mb-4 block">Official Collection</span>
+          <h2 className="text-5xl lg:text-7xl font-extrabold mb-6 tracking-tight">T-Shirts</h2>
           <p className="text-[var(--text-secondary)] text-xl font-light leading-relaxed">
-            Our most popular designs, crafted for those who value subtle details and premium comfort.
+            Premium essentials sourced directly from our Shopify store. Quality in every stitch.
           </p>
-        </motion.div>
-        
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex gap-4 scrollbar-hide overflow-x-auto pb-4"
-        >
-          {categories.map((category) => (
-            <button 
-              key={category} 
-              onClick={() => setActiveCategory(category)}
-              className={`category-chip ${category === activeCategory ? 'active' : ''}`}
-            >
-              {category}
-            </button>
-          ))}
         </motion.div>
       </div>
 
-      {filteredProducts.length > 0 ? (
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-40">
+          <Loader2 size={48} className="animate-spin text-[var(--accent)] mb-4" />
+          <p className="text-xl font-medium opacity-50">Loading collection...</p>
+        </div>
+      ) : error ? (
+        <div className="text-center py-40 border-2 border-dashed border-[var(--border)] rounded-3xl">
+          <p className="text-xl text-red-500 font-bold mb-4">{error}</p>
+          <p className="text-[var(--text-secondary)]">Please ensure the Shopify store is public.</p>
+        </div>
+      ) : filteredProducts.length > 0 ? (
         <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product) => (
@@ -75,8 +101,8 @@ export default function ProductGrid({ searchQuery = '' }) {
           className="text-center py-40 border-2 border-dashed border-[var(--border)] rounded-3xl"
         >
           <Search size={48} className="mx-auto mb-6 opacity-20" />
-          <h3 className="text-3xl font-bold mb-2">No results found</h3>
-          <p className="text-[var(--text-secondary)]">Try adjusting your search or filters.</p>
+          <h3 className="text-3xl font-bold mb-2">No products found</h3>
+          <p className="text-[var(--text-secondary)]">We couldn't find any items matching your search or collection.</p>
         </motion.div>
       )}
 
@@ -87,18 +113,6 @@ export default function ProductGrid({ searchQuery = '' }) {
           text-align: left;
            padding-bottom: 12rem;
         }
-        .category-chip {
-          padding: 0.8rem 1.8rem;
-          border: 1px solid var(--border);
-          border-radius: 99px;
-          font-weight: 600;
-          font-size: 1rem;
-          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-          white-space: nowrap;
-          background: var(--bg-primary);
-        }
-        .category-chip:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
-        .category-chip.active { background: var(--accent); color: white; border-color: var(--accent); box-shadow: 0 10px 25px -5px var(--accent-soft); }
         .grid {
           display: grid;
           gap: 3rem;
@@ -107,7 +121,6 @@ export default function ProductGrid({ searchQuery = '' }) {
         @media (max-width: 768px) {
           .grid { grid-template-columns: 1fr; gap: 2rem; }
           .product-grid-section h2 { font-size: 3rem; }
-          .category-chip { font-size: 0.9rem; padding: 0.6rem 1.4rem; }
         }
       `}} />
     </section>
